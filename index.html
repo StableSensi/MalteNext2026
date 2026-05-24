@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0A0A0A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="NEXT Malta" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<title>NEXT Malta 2026 | Aryze Field Dashboard</title>
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --ink-soft: #3A3A3A;
+    --ink-light: #6B6B6B;
+    --rule: #E5E5E5;
+    --rule-soft: #F0F0F0;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --highlight: #FFF8B7;
+    --success: #DCFCE7;
+    --s5: #1E5E2A;
+    --s4: #3A7D44;
+    --s3: #B8860B;
+    --status-todo: #6B6B6B;
+    --status-messaged: #3B82F6;
+    --status-met: #16A34A;
+    --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Geist", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 16px 18px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: calc(16px + env(safe-area-inset-top, 0));
+  }
+  header h1 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  header .sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  header .counts {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  header .counts::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.10);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s;
+    white-space: nowrap;
+  }
+  .chip.active { background: #fff; color: var(--ink); border-color: #fff; }
+  .chip .num {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 16px;
+    text-align: center;
+  }
+  .chip.active .num { background: var(--ink); color: #fff; }
+
+  main { padding: 12px 14px 100px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 14px 14px 10px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    flex: 1;
+    min-width: 0;
+  }
+  .company {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .score {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .score-5 { background: var(--s5); }
+  .score-4 { background: var(--s4); }
+  .score-3 { background: var(--s3); }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--rule-soft);
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .pill.status-todo { background: #F1F5F9; color: #475569; }
+  .pill.status-messaged { background: #DBEAFE; color: #1E40AF; }
+  .pill.status-met { background: #DCFCE7; color: #166534; }
+
+  .role { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+
+  .body { padding: 0 14px 14px; display: none; }
+  .card.open .body { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 14px 0 6px;
+  }
+  .why {
+    background: var(--rule-soft);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .success {
+    background: var(--success);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #166534;
+    font-weight: 500;
+  }
+
+  .msg-box {
+    background: var(--highlight);
+    padding: 14px 14px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    white-space: pre-wrap;
+    font-family: inherit;
+  }
+  .copy-btn {
+    margin-top: 8px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+  }
+  .copy-btn:active { transform: scale(0.98); }
+  .copy-btn.ok { background: var(--s4); }
+
+  .notes {
+    width: 100%;
+    min-height: 90px;
+    padding: 11px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    resize: vertical;
+    background: var(--card);
+  }
+  .notes:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+
+  .status-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .status-btn {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    padding: 10px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-family: inherit;
+  }
+  .status-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .small-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 8px;
+  }
+
+  footer {
+    padding: 18px;
+    text-align: center;
+    color: var(--ink-light);
+    font-size: 11px;
+    border-top: 1px solid var(--rule);
+    background: var(--card);
+  }
+  footer .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  footer button {
+    padding: 8px 14px;
+    border: 1px solid var(--rule);
+    background: var(--card);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (min-width: 720px) {
+    main { max-width: 720px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
+    header h1 { font-size: 20px; }
+  }
+
+  .section-divider {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin: 16px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NEXT Malta 2026</h1>
+  <div class="sub">60 prospects. Tier 1 deep prep, Tier 2 wider net, Tier 3 extended net. Notes save automatically.</div>
+  <div class="counts" id="filters"></div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <div class="actions">
+    <button id="exportBtn">Share / save notes</button>
+    <button id="resetBtn">Reset all</button>
+  </div>
+  <div>Aryze Sales | Revised 24 May 2026 | Notes save locally on this device. Use Share to send to email, Files, or AirDrop.</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROSPECTS = [
+  {
+    id: 'devcode-mark',
+    name: 'Mark Knighton',
+    company: 'DevCode Identity',
+    role: 'CBDO, Global Alliances',
+    score: 4,
+    section: 'a',
+    what: 'Stockholm KYC/identity orchestration platform built for iGaming. Integrates 300+ identity, eIDV, AML, and fraud providers behind one API.',
+    why: 'Embedded orchestration model: DevCode adds Aryze as the UK PIS rail in their post-KYC deposit step. Aryze owns operator contract + revenue; DevCode owns orchestration layer + earns fee. Fluid partnership = precedent for this shape of integration.',
+    contact_hint: 'Mark directly on the app. Highest-conversion message in the file.',
+    msg: 'Mark, KYC and first-deposit are the same operational decision for an iGaming COO. Same vendor cycle, same compliance review, same integration sprint.\n\nConcrete proposal: DevCode embeds Aryze as the recommended PIS rail in the post-KYC step. Aryze keeps the operator contract; DevCode earns orchestration fee on flow. Same shape as your Fluid setup.\n\n20 minutes at the venue?',
+    success: 'Decision on whether DevCode extends orchestration to first-deposit. If yes: technical scoping within 2 weeks, Aryze listed as UK PIS in their workflow by end of Q3. If no: fallback to joint-pitch model.'
+  },
+  {
+    id: 'skillonnet-matti',
+    name: 'Matti Pöntinen',
+    company: 'SkillOnNet',
+    role: 'Country Manager',
+    score: 5,
+    section: 'a',
+    what: 'B2C iGaming operator running PlayOJO and a portfolio of regulated casino brands. UKGC + MGA + Spillemyndigheden (DK) licensed — all three markets Aryze sells into.',
+    why: 'RegIntel: UKGC + MGA + DK licensed B2C operator (PlayOJO + portfolio). Was scored 1 originally because company name read as B2B services. Wrong call — SkillOnNet is exactly the operator profile PbB was built for.',
+    contact_hint: 'Matti on the app. Direct merchant pitch, not channel.',
+    msg: 'Matti, VAMP dropped to 1.5 percent in April. iGaming chargebacks running 2 to 4 percent put SkillOnNet\'s regulated brands closer to acquirer tolerance than they were a quarter ago.\n\nAryze runs Pay by Bank as a parallel deposit rail. Fixed fee per transaction, no chargeback path. Working with operators in exactly the SkillOnNet profile.\n\n20 minutes at NEXT to walk through deposit economics?',
+    success: 'Pricing + pilot scoping call with their Head of Payments within 2 weeks. Test transaction on a UK brand by end of Q3.'
+  },
+  {
+    id: 'gig-gregory',
+    name: 'Gregory Sleath',
+    company: 'Gaming Innovation Group',
+    role: 'Senior Business Analyst',
+    score: 4,
+    section: 'a',
+    what: 'Maltese iGaming tech group (GiG Software PLC). Provides B2B platform (PAM, sportsbook, casino) to a number of MGA-regulated operators. MGA-licensed.',
+    why: 'RegIntel: GiG Software PLC is MGA-licensed. Mixed B2B platform + historical B2C. Sits behind a number of MGA operators. Was scored 1 — wrong call. Caveat: Gregory is analyst-level, not the payments decision-maker.',
+    contact_hint: 'Gregory on the app. Use him to find the right internal owner of the cashier roadmap.',
+    msg: 'Gregory, GiG\'s platform sits in front of player money for a number of MGA-regulated operators.\n\nAryze runs Pay by Bank as a parallel deposit rail on iGaming cashiers. Wanted to find out who at GiG owns the cashier roadmap, and whether method-add is something the platform is actively scoping.\n\n15 minutes at the venue?',
+    success: 'Routed to GiG’s payments or platform lead. Discovery call within 10 days.'
+  },
+  {
+    id: 'casumo-stefano',
+    name: 'Stefano Grech / Deniz Muftarovski',
+    company: 'Casumo / Cosmos',
+    role: 'Payments Performance Manager (existing CRM case)',
+    score: 4,
+    section: 'a',
+    what: 'Multi-brand iGaming operator (Casumo Services Limited, now Cosmos Group). B2C casino + sportsbook brands. UKGC + MGA licensed.',
+    why: 'RegIntel: Casumo Services Limited holds UKGC + MGA. Active CRM case in Sales/Pay by Bank/Cases/Casumo/. Last touch was OOO 4 May. NEXT is the natural face-to-face nudge.',
+    contact_hint: 'Stefano primary, Deniz backup. Reference the April conversation.',
+    msg: 'Stefano, picking up the Cosmos cashier conversation from April. A few things have shifted on our side since then. Knew you\'d be at NEXT and wanted face time before you head back.\n\n20 minutes at the venue?',
+    success: 'Pilot pricing accepted in principle. Contracting motion starts week of 2 June. Target first UK deposit by end of August.'
+  },
+  {
+    id: '7bet-justinas',
+    name: 'Justinas Šliažas',
+    company: '7Bet',
+    role: 'Confirmed meeting (existing case)',
+    score: 5,
+    section: 'a',
+    what: 'Lithuanian iGaming group with own EMI/PSP. Own-brand casino and sportsbook product across European markets. Currently uses Trustly on UK deposits.',
+    why: 'Lithuanian iGaming group with own EMI/PSP. Wedge is UK Trustly displacement (>£0.50/tx). Meeting already booked.',
+    contact_hint: 'No new message needed. Prep talking points.',
+    msg: '(Meeting confirmed. Prep talking points before walking in.)',
+    success: 'Commercial terms agreed in principle at meeting. Contracting motion starts week of 2 June.'
+  },
+  {
+    id: 'smpl-dimitry',
+    name: 'Dimitry Romin',
+    company: 'SMPL Core / iGaming Core',
+    role: 'Sales Manager',
+    score: 4,
+    section: 'a',
+    what: 'B2B iGaming platform + payments orchestration layer marketing 300+ bank/PSP integrations. Serves operators primarily in CIS and Eastern Europe.',
+    why: '5 mutual interests on app = he’s actively looking. SMPL Core orchestrates payments to 300+ banks/PSPs. Channel into operator base.',
+    contact_hint: 'Dimitry on the app. He routes internally to Head of Payments/CTO.',
+    msg: 'Dimitry, saw 5 mutual interests on the app. Figured we\'d find each other at NEXT anyway.\n\niGaming Core\'s 300+ bank and PSP catalogue is the kind of distribution layer Aryze wants to sit inside. Pay by Bank as one of the deposit-rail options for your operator clients.\n\n20 minutes with whoever owns the payments stack?',
+    success: 'Intro to Head of Payments or CTO at iGaming Core. Connectivity scoping doc shared within 10 days.'
+  },
+  {
+    id: 'qore-vasos',
+    name: 'Vasos Varnava',
+    company: 'QORE Payments',
+    role: 'Head of Sales',
+    score: 4,
+    section: 'a',
+    what: 'Payments infrastructure firm selling into operators, platforms, and PSPs. Offices in Dubai, Belgrade, Cyprus, LatAm, Nigeria. Multi-currency wallet + settlement.',
+    why: '5 mutual interests on app. QORE positions on "predictable settlement" and "stronger control" — overlaps our language word-for-word. Qualify partner vs. competitor.',
+    contact_hint: 'Vasos on the app. The QORE conversation is qualification, not pitch.',
+    msg: 'Vasos, QORE\'s positioning on "predictable settlement" and "stronger control" overlaps Aryze\'s language almost word for word.\n\nWanted to find out where Pay by Bank fits alongside QORE Wallet. Same operator stacks, or complementary methods?\n\n20 minutes at NEXT?',
+    success: 'Clear answer on partner-vs-competitor by end of meeting. If partner: follow-up call to scope referral within 2 weeks. If competitor: polite exit and competitive intel logged.'
+  },
+  {
+    id: 'paybis',
+    name: 'Jegors Zubarevs / Arash Chegeni',
+    company: 'Paybis',
+    role: 'Director of Partnership / Senior BDM',
+    score: 4,
+    section: 'a',
+    what: 'Crypto on/off-ramp serving 180+ countries and 80+ fiat currencies. Non-custodial B2C + B2B integration product. Card MDR dominates their cost stack.',
+    why: 'Direct merchant. UK card MDR 3-6% is biggest margin drag on a crypto on-ramp. PIS replaces it with fixed fee per transaction. Pure arbitrage.',
+    contact_hint: 'Either Jegors or Arash on the app. Lead with margin economics.',
+    msg: 'Crypto on-ramps are running card MDR at 3 to 6 percent, by far the largest line item on the cost stack. Approval rates are dropping on cards specifically as issuer rules tighten on crypto traffic.\n\nAryze runs Pay by Bank as a fiat A2A rail next to crypto. Fixed fee per transaction, no chargeback path. The on-ramp arbitrage is real.\n\n20 minutes at NEXT?',
+    success: 'Discovery on UK transaction volume completed at meeting. Pricing proposal sent within 10 days, targeting ~1% blended fee on UK deposits.'
+  },
+  {
+    id: 'paysecure',
+    name: 'Paysecure (find on app)',
+    company: 'Paysecure',
+    role: 'Head of Partnerships / Payment Methods',
+    score: 5,
+    section: 'a',
+    what: 'Cashier orchestrator and white-label cashier provider for iGaming, e-commerce, forex, sports betting. Multi-PSP smart routing + fraud + customisable UI. Recent PayAdmit add shows active method expansion.',
+    why: 'Largest single-conversation lever in the room. Recent PayAdmit partnership shows method roster is actively expanding. One integration = distribution to many iGaming operators.',
+    contact_hint: 'Find the partnerships role on the app. Reference PayAdmit explicitly.',
+    msg: 'Saw the PayAdmit add to your method roster. Paysecure is actively scoping new PIS providers.\n\nAryze runs Pay by Bank as a deposit rail on iGaming cashiers, positioned as a cost alternative on the routes where card approval rates drop hardest.\n\n20 minutes at NEXT?',
+    success: 'Connectivity scoping call scheduled within 5 days. Method-add timeline targeted at end of Q3 2026.'
+  },
+  {
+    id: 'paymentiq-per',
+    name: 'Per Sundell',
+    company: 'Paymentiq',
+    role: 'Senior BDM (warm bridge, not decision)',
+    score: 4,
+    section: 'a',
+    what: 'The dominant iGaming payment orchestrator (Sweden HQ). Catalogue claims 260+ banks/acquirers/APMs. Ownership transitioned Worldline → Incore Invest in Dec 2025.',
+    why: 'Per can’t sign a connectivity deal but he can route. Recent Citizen + Yaspa additions show the PIS slot is open. This is a routing conversation, not a sale.',
+    contact_hint: 'Per on the app. Backup: Andrew Christodoulou (also Paymentiq BDM).',
+    msg: 'Per, Paymentiq adding Citizen and Yaspa to the catalogue suggests the PIS slot is open.\n\nAryze runs Pay by Bank for iGaming deposit traffic, positioned as a cost-competitive alternative on the same routes. Would love your steer on the right internal contact for a connectivity pitch.\n\n15 minutes at NEXT to walk it through with you first?',
+    success: 'Warm intro to Head of Connectivity or Head of Payment Methods within 5 days. Formal email pitch sent day after intro.'
+  },
+  {
+    id: 'xpate-rafaela',
+    name: 'Rafaela Aprahamyan',
+    company: 'xpate LTD',
+    role: 'Senior Sales Manager',
+    score: 4,
+    section: 'a',
+    what: 'Latvian EMI with direct SEPA access + UK FCA EMI (ref 901021). Cards, IBANs, and payment gateway. Merchant base skews to iGaming and high-risk verticals.',
+    why: 'Latvia direct SEPA + UK FCA EMI. High-risk iGaming merchant book bleeding approval rates on card declines. Method-add via existing gateway = low friction.',
+    contact_hint: 'Rafaela on the app. Reference high-risk book + approval rates.',
+    msg: 'Rafaela, VAMP dropped to 1.5 percent in April. xpate\'s iGaming and high-risk merchants are sitting on chargeback rates that put real pressure on the card stack.\n\nAryze runs Pay by Bank as a parallel deposit rail merchants can run alongside cards. We integrate via the xpate gateway, no separate merchant onboarding.\n\n20 minutes at NEXT to talk commercial terms?',
+    success: 'Intro to xpate Head of Product within 5 days. Commercial scoping call within 2 weeks. Test merchant identified at meeting.'
+  },
+  {
+    id: 'fyst-ryta',
+    name: 'Ryta Zasiekina',
+    company: 'FYST',
+    role: 'CEO (founder)',
+    score: 4,
+    section: 'a',
+    what: 'Latvia/Cyprus payments broker. Integration layer to 70+ payment methods for high-risk merchants incl. iGaming. Founder-led by Ryta Zasiekina (relocated from Ukraine 2022).',
+    why: 'Founder-led = decision-making one conversation away. Broker model is exactly the right shape to add UK PIS as a stocked method.',
+    contact_hint: 'Try Ryta directly on the app. Founder = fast.',
+    msg: 'Ryta, FYST\'s broker model is the right shape to slot in a PIS deposit rail for high-risk merchants.\n\nAryze runs Pay by Bank, positioned as a cost-competitive alternative to Trustly on iGaming routes specifically. Founder-led on both sides should make this fast.\n\n20 minutes at NEXT?',
+    success: 'Aryze added to FYST method stack as UK PIS option. Technical scoping call within 2 weeks.'
+  },
+
+  // Tier 2 — wider net (18 additional)
+  {
+    id: 'paymentiq-andrew',
+    name: 'Andrew Christodoulou',
+    company: 'Paymentiq',
+    role: 'Senior BDM (parallel route to Per)',
+    score: 4,
+    section: 'a2',
+    what: 'Same firm as Per\'s card above. The dominant iGaming orchestrator, Sweden HQ, recently Incore Invest-owned.',
+    why: 'Doubles the chance of a warm intro to Head of Connectivity. Same Paymentiq, different contact.',
+    contact_hint: 'Andrew on the app, parallel to Per Sundell message.',
+    msg: 'Andrew, doubling up with Per\'s note intentionally. Paymentiq adding Citizen and Yaspa to the catalogue suggests the PIS slot is open, and Aryze wants to be in the conversation.\n\n15 minutes at NEXT?',
+    success: 'Use whichever of Per or Andrew gets back first as the warm bridge.'
+  },
+  {
+    id: 'setopay-katarzyna',
+    name: 'Katarzyna Juraszek',
+    company: 'Setopay',
+    role: 'Partnership Manager',
+    score: 4,
+    section: 'a2',
+    what: 'White-label payment gateway and orchestrator selling into operators across 100+ countries. Claims 800+ PSP integrations.',
+    why: '800+ PSP integration catalogue. UK PIS slot is exactly the kind of method-add Setopay is built for.',
+    contact_hint: 'Katarzyna on the app.',
+    msg: 'Katarzyna, Setopay\'s 800+ PSP catalogue is the cleanest place to slot in a differentiated PIS deposit rail.\n\nAryze runs Pay by Bank as a cost-competitive route for iGaming and high-risk merchants. Method-add via your gateway.\n\n20 minutes at NEXT?',
+    success: 'Partnership scoping call within 2 weeks.'
+  },
+  {
+    id: 'start2pay-rep',
+    name: 'Start2Pay representative',
+    company: 'Start2Pay',
+    role: 'Head of Product / Partnerships (find on app)',
+    score: 4,
+    section: 'a2',
+    what: 'Cypriot PSP and payment gateway (SaaS). PCI-DSS L1, 150+ countries via 500+ integrations. Merchant base includes iGaming and high-risk.',
+    why: 'Cypriot iGaming/high-risk gateway, PCI-DSS L1. Method-add channel.',
+    contact_hint: 'Find the partnerships role on the app.',
+    msg: 'Start2Pay\'s Cypriot iGaming and high-risk merchant book is the profile that benefits most from a parallel A2A rail. Card stack pressure is rising on those routes specifically.\n\nAryze runs Pay by Bank as a deposit rail compatible with the Start2Pay gateway.\n\n20 minutes at NEXT?',
+    success: 'Integration scoping call if interest.'
+  },
+  {
+    id: 'softgamings-vigants',
+    name: 'Vigants Lesausks',
+    company: 'SoftGamings',
+    role: 'Chief Sales Officer',
+    score: 4,
+    section: 'a2',
+    what: 'Latvia/Cyprus B2B iGaming platform, aggregator, turnkey/white-label. Markets 500+ operator clients globally plus banking and licensing services.',
+    why: '500+ operator clients — largest distribution channel on the NEXT list by far. CSO-level decision power.',
+    contact_hint: 'Vigants on the app.',
+    msg: 'Vigants, SoftGamings\' 500+ operator footprint is the largest distribution channel on the NEXT list.\n\nAryze runs Pay by Bank as a deposit rail for iGaming cashiers. Method-add into the SoftGamings catalogue would propagate the rail across your operator base quickly.\n\n20 minutes at NEXT?',
+    success: 'Listed in SoftGamings PSP catalogue. Connectivity call within 2 weeks.'
+  },
+  {
+    id: 'blueocean-nina',
+    name: 'Nina Jelen',
+    company: 'BlueOcean Gaming',
+    role: 'CCO',
+    score: 3,
+    section: 'a2',
+    what: 'Slovenia + Malta B2B iGaming platform. Operates GameHub content aggregator (140+ providers) plus turnkey/white-label products across Europe, Asia, LatAm.',
+    why: 'GameHub aggregator (140+ providers) + operator client base in Europe. Partner channel for UK/EU operator clients.',
+    contact_hint: 'Nina on the app. CCO-level.',
+    msg: 'Nina, GameHub plus BlueOcean\'s operator client base in Europe is the partner shape we look for at platform level.\n\nAryze runs Pay by Bank as a deposit rail. Method-add via BlueOcean would unlock the rail across your operator clients without per-account integration work.\n\n20 minutes at NEXT?',
+    success: 'Method-add discussion with BlueOcean payments product owner.'
+  },
+  {
+    id: 'valyuz-lucy',
+    name: 'Lucy Kajda',
+    company: 'Valyuz',
+    role: 'Sales Director',
+    score: 3,
+    section: 'a2',
+    what: 'Lithuanian EMI offering multi-currency business accounts, dedicated IBANs, card issuing, SEPA, SWIFT. EEA passporting across 30 countries.',
+    why: '5 mutual interests on the app (actively looking). Lithuanian EMI = multi-currency accounts and IBANs, EEA passporting.',
+    contact_hint: 'Lucy on the app. 5 mutual interests = strong signal.',
+    msg: 'Lucy, saw 5 mutual interests on the app. Valyuz EMI plus Aryze Pay by Bank is a clean operational pair: dedicated settlement IBANs alongside a deposit rail.\n\nWanted to find out which iGaming merchants Valyuz sits closest to today.\n\n20 minutes at NEXT?',
+    success: 'Settlement-IBAN partnership scoping if iGaming merchant overlap exists.'
+  },
+  {
+    id: 'lexisnexis-renata',
+    name: 'Renata Kozak',
+    company: 'LexisNexis Risk Solutions',
+    role: 'Fraud & Identity Specialist',
+    score: 3,
+    section: 'a2',
+    what: 'Global fraud + digital identity intelligence platform (ThreatMetrix). 110M daily auth decisions, 1.4B tokenised identities. Enterprise SaaS for banks, payments, e-commerce.',
+    why: 'ThreatMetrix mirrors the DevCode partnership angle. Aryze + LexisNexis = stronger A2A risk story.',
+    contact_hint: 'Renata on the app.',
+    msg: 'Renata, ThreatMetrix risk decisioning and A2A deposit hit the same operational moment in an iGaming onboarding flow. Currently they sit in two separate vendor conversations.\n\nAryze runs Pay by Bank. Wanted to explore where LexisNexis and Aryze co-position at shared operator accounts.\n\n20 minutes at NEXT?',
+    success: 'Joint discussion at a shared operator. Same playbook as DevCode.'
+  },
+  {
+    id: 'confirmo-pavlina',
+    name: 'Pavlina Akivanova',
+    company: 'Confirmo',
+    role: 'Senior Account Executive',
+    score: 3,
+    section: 'a2',
+    what: 'Slovakia-based crypto payment gateway, MiCA-licensed, founded 2014. Crypto pay-in with fiat settlement for iGaming/forex/trading merchants.',
+    why: 'MiCA-licensed crypto gateway, Slovakia. Cashier complementarity.',
+    contact_hint: 'Pavlina on the app.',
+    msg: 'Pavlina, Confirmo\'s crypto rail covers one half of the iGaming cashier. Fiat A2A is the other half, and operators are still leaking margin to cards on that side.\n\nAryze runs Pay by Bank as the fiat A2A complement.\n\n20 minutes at NEXT to compare account books?',
+    success: 'Mutual referral on one or two shared accounts.'
+  },
+  {
+    id: 'finrax-metodi',
+    name: 'Metodi Kaydamov',
+    company: 'Finrax',
+    role: 'CCO',
+    score: 3,
+    section: 'a2',
+    what: 'Crypto payment processor, Estonia + Lithuania-licensed, CySEC-approved. Crypto pay-in with EUR/USD/GBP settlement. Currently in MiCA-wait.',
+    why: 'Finrax UAB in MiCA-wait. Aryze as fiat A2A partner during the gap is a wedge.',
+    contact_hint: 'Metodi on the app. CCO-level.',
+    msg: 'Metodi, Finrax UAB sitting in MiCA-wait creates a window where iGaming merchants want a credible fiat A2A complement to the crypto rail.\n\nAryze runs Pay by Bank. The complement runs alongside Finrax, not against it.\n\n20 minutes at NEXT?',
+    success: 'Add fiat partner discussion. Revenue split conversation.'
+  },
+  {
+    id: 'coinspaid-irina',
+    name: 'Irina Farrell',
+    company: 'CoinsPaid',
+    role: 'Senior Sales Executive',
+    score: 3,
+    section: 'a2',
+    what: 'Estonia-licensed crypto payment gateway — the largest crypto-PSP in iGaming by volume (~€700M/month 2024). ~1% transaction fee, no chargebacks.',
+    why: 'CoinsPaid handles biggest crypto deposit flow in iGaming (€700M/month). Fiat half of cashier is missing for them.',
+    contact_hint: 'Irina on the app.',
+    msg: 'Irina, CoinsPaid runs around EUR 700M of crypto deposit flow each month, the largest in iGaming. The fiat half of that cashier is where operators are still leaking margin to cards.\n\nAryze runs Pay by Bank as the fiat A2A complement. Mutual referral on shared operator accounts is a clean shape.\n\n20 minutes at NEXT?',
+    success: 'Shared-account list. Mutual referral framework.'
+  },
+  {
+    id: 'mgc-mary',
+    name: 'Mary Cauchi',
+    company: 'My Gaming Consultants',
+    role: 'COO',
+    score: 2,
+    section: 'a2',
+    what: 'iGaming consultancy advising operators on licensing, market entry, operations. Sells advisory services and project work, not product.',
+    why: 'Consultancy advising operators on stack decisions. Useful referral toolkit if Aryze is in her recommended-payments list.',
+    contact_hint: 'Mary on the app. Treat as referral channel, not direct sale.',
+    msg: 'Mary, your operator clients are getting hit on chargebacks and scheme fees right now. Most advisory conversations end at \'find a parallel rail.\'\n\nAryze runs Pay by Bank as that parallel deposit rail. Wanted to put the deck in your advisory toolkit.\n\n20 minutes at NEXT?',
+    success: 'Aryze added to her advisory toolkit. Refer-when-relevant.'
+  },
+  {
+    id: 'apollo-david',
+    name: 'David Ciolovan',
+    company: 'Apollo Games (.cz B2C arm)',
+    role: 'Senior Account Manager',
+    score: 3,
+    section: 'a2',
+    what: 'Czech hybrid: land-based VLT manufacturer + online slot studio + own B2C casino (apollogames.cz). MGA-licensed studio; Czech MF-licensed B2C.',
+    why: 'Czech B2C arm could use EU PbB. Gated on Czechia being in 19-market Mastercard Open Banking coverage. Confirm before pitching.',
+    contact_hint: 'David on the app. Confirm CZ coverage first.',
+    msg: 'David, Apollo\'s Czech B2C arm is the part of the group most exposed to deposit-economics pressure. Card decline and chargeback rates are the line items I\'d want to look at.\n\nAryze runs Pay by Bank as a parallel deposit rail.\n\n15 minutes at NEXT to scope?',
+    success: 'Verify CZ in coverage. If yes, direct merchant pitch.'
+  },
+  {
+    id: 'ibet-chiara',
+    name: 'Chiara Guarneri',
+    company: 'ibet (Claymore Malta)',
+    role: 'Junior Casino Manager',
+    score: 3,
+    section: 'a2',
+    what: 'B2C iGaming operator (casino, live, sportsbook). Operated by Claymore Malta Ltd under MGA. Sportsbook powered by Betsson. Recent SE ban Jan 2026.',
+    why: 'MGA-regulated B2C operator, EU-facing. Caveat: Sweden banned them in January 2026 for unlicensed targeting. Compliance check needed.',
+    contact_hint: 'Chiara on the app. Compliance verify before deeper engagement.',
+    msg: 'Chiara, ibet\'s MGA-regulated player base is the operator profile most exposed to scheme-fee pressure and chargeback rates right now.\n\nAryze runs Pay by Bank as a parallel deposit rail. Direct ibet conversation, no aggregator in between.\n\n20 minutes at NEXT?',
+    success: 'Routed to Head of Payments at Claymore Malta. Compliance review on SE situation before further engagement.'
+  },
+  {
+    id: 'sharkroll-edvard',
+    name: 'Edvard Bene',
+    company: 'Sharkroll',
+    role: 'CPO',
+    score: 3,
+    section: 'a2',
+    what: 'Curacao-licensed B2C crypto-friendly online casino. Targets crypto-paying players across multiple markets.',
+    why: 'Curacao crypto-friendly casino. Direct merchant if they accept UK players. Verify ICP fit first.',
+    contact_hint: 'Edvard on the app.',
+    msg: 'Edvard, crypto-friendly casinos like Sharkroll usually have a card-based fiat tier sitting underneath the crypto stack. That fiat tier is where deposit cost and chargeback exposure stack up.\n\nAryze runs Pay by Bank as a fiat A2A complement to the crypto rail.\n\n20 minutes at NEXT?',
+    success: 'Verify UK player acceptance. If yes, direct merchant pitch.'
+  },
+  {
+    id: 'payhound-rep',
+    name: 'Payhound representative',
+    company: 'Payhound',
+    role: 'Head of Partnerships / Commercial (find on app)',
+    score: 3,
+    section: 'a2',
+    what: 'Malta crypto payment processor (CASP). One of few crypto-PSPs with MiCA licence (Nov 2025). ~€1B processed 2024. Customer base concentrated in iGaming.',
+    why: 'Malta-based, MiCA-licensed, €1B processed 2024. Cashier complementarity with Aryze fiat A2A.',
+    contact_hint: 'Find Payhound rep on app, or walk up at booth (Malta-based, likely present).',
+    msg: 'Payhound\'s Malta MiCA licence puts you on the right side of regulatory direction in 2026. The next operational gap iGaming merchants are flagging is fiat A2A alongside the crypto cashier.\n\nAryze runs Pay by Bank as that fiat A2A complement.\n\n20 minutes at NEXT?',
+    success: 'Shared Malta iGaming accounts. Mutual referral.'
+  },
+  {
+    id: 'gamekong-aneliya',
+    name: 'Aneliya Velinova-Dimitrova',
+    company: 'Gamekong Aggregator',
+    role: 'Head of Sales',
+    score: 2,
+    section: 'a2',
+    what: 'iGaming game aggregator. Public info thin — not in major 2026 aggregator comparison lists. Likely smaller or recently rebranded.',
+    why: 'Aggregator with operator client base. Unknown specifics, but worth a message given the role.',
+    contact_hint: 'Aneliya on the app.',
+    msg: 'Aneliya, wanted to understand Gamekong\'s positioning before NEXT. Operator-facing aggregator, or closer to the platform stack?\n\nAryze runs Pay by Bank as a deposit rail. If there\'s operator-client overlap, worth 15 minutes at the venue.',
+    success: 'Discovery on operator client base. Identify scope.'
+  },
+  {
+    id: 'push-edoardo',
+    name: 'Edoardo D\'Angelo',
+    company: 'Push Gaming',
+    role: 'Head of Region',
+    score: 2,
+    section: 'a2',
+    what: 'London B2B slot studio (mobile-first), 80+ titles. UKGC + MGA + Ontario licensed across many markets. Acquired by MGM via LeoVentures 2023.',
+    why: 'B2B slot studio owned by MGM via LeoVentures. Operator client roster = potential warm intros to UK/EU operators.',
+    contact_hint: 'Edoardo on the app. Use him as a warm-intro source.',
+    msg: 'Edoardo, Push Gaming sits in front of operator cashiers in the markets where Aryze Pay by Bank is most useful.\n\nNot a sales pitch. Looking for the right warm intros into your operator network where the deposit-rail conversation matters.\n\n15 minutes at NEXT?',
+    success: '1-2 warm intros to Push operator clients with UK/EU exposure.'
+  },
+  {
+    id: 'noga-hristo',
+    name: 'Hristo Koevski',
+    company: 'Nevis Online Gaming Authority',
+    role: 'CCO',
+    score: 2,
+    section: 'a2',
+    what: 'Name reads as a regulator (Nevis Island Administration regulates online gaming). But CCO title is commercial. Could be regulator\'s commercial arm, a Nevis-licensed operator, or related services entity. Confirm in person.',
+    why: 'Title reads as regulator but CCO is commercial role. Confirm what they actually are before deeper engagement.',
+    contact_hint: 'Hristo on the app. Discovery message.',
+    msg: 'Hristo, wanted to understand where NOGA actually sits in the iGaming stack before NEXT. Regulator, operator, or commercial services?\n\nAryze runs Pay by Bank as a deposit rail. Whether NOGA is a prospect, a partner, or an introducer depends on the answer.\n\n15 minutes at the venue?',
+    success: 'Identify what NOGA actually does. If operator-adjacent, pitch.'
+  },
+
+  // Discovery triage section
+  {
+    id: 'triage',
+    name: 'Discovery triage (9 companies)',
+    company: 'Paydotz, Settlixx, Squa(re) Air, Apex Platform, Guru Pay, Flow Up, Predict International, Lucan Games, Gamekong',
+    role: 'Booth visit only — identify before investing time',
+    score: 3,
+    section: 'triage',
+    why: 'Could not identify from public research. Tap to expand for booth-visit script.',
+    contact_hint: 'Use the script below per booth.',
+    msg: 'Paydotz → "Are you a PSP? What markets and merchant types?" Listen for iGaming/UK-EU.\n\nSettlixx → "Who do you settle for, which way does the money flow?" Listen for PSP-side vs merchant-side.\n\nSqua(re) Air → "What’s the business? Three sentences." Polite exit unless payments/iGaming.\n\nApex Platform → "Which Apex are you? APEXX Global, Apex Gaming, or Apex Fintech?" APEXX = channel; Apex Gaming = operator; Apex Fintech = US wealth (skip).\n\nGuru Pay → "EMI or acquirer?" EMI = settlement IBAN. Acquirer = method-add.\n\nFlow Up → "Stage and product?" Polite exit unless iGaming/payments.\n\nPredict International → "Where licensed? Fiat or crypto?" Gibraltar/UK fiat = direct merchant pitch.\n\nLucan Games → "Studio, operator, or platform?" Operator with UK/EU = real prospect. B2B studio = exit.\n\nGamekong → "In front of player money or just content?" Payments orchestration = channel. Content-only = exit.',
+    success: 'Each booth: 2-min triage, decide on the spot whether to follow up post-event.'
+  },
+  {
+    id: 'vit-step-cgs',
+    name: 'Vit Step',
+    company: 'CGS',
+    role: 'BDM',
+    score: 3,
+    section: 'a3',
+    what: 'CGS is ambiguous in public sources. Likely a B2B casino services or game-studio group based on title and event context. Operator-adjacent at minimum.',
+    why: 'Discovery message. Identify what CGS actually does before investing more time.',
+    contact_hint: 'Vit on the app. Discovery first.',
+    msg: 'Vit, wanted to clarify what CGS actually does before NEXT. Casino Games Studio? Casino Gaming Solutions? Different conversation routes depending on the answer.\n\nAryze runs Pay by Bank as a deposit rail for iGaming. 15 minutes at the venue?',
+    success: 'Confirm entity. If operator-adjacent, deposit-rail pitch.'
+  },
+  {
+    id: 'axl-charlene',
+    name: 'Charlene Sciberras',
+    company: 'AXL Affiliates Ltd',
+    role: 'Director',
+    score: 3,
+    section: 'a3',
+    what: 'Malta-based iGaming affiliate network. Drives player traffic to operators, paid via revenue share or CPA. Adjacent to operator cashiers but not directly inside them.',
+    why: 'Affiliates have operator-network depth. Useful for warm-intro routes into UK and EU operators.',
+    contact_hint: 'Charlene on the app.',
+    msg: 'Charlene, AXL\'s operator network is one I\'d love to understand better. Aryze runs Pay by Bank as a deposit rail for iGaming.\n\nMostly looking for context on where AXL\'s biggest operator relationships sit and where deposit-rail conversations might land.\n\n15 minutes at NEXT?',
+    success: 'Warm-intro routes into operator network.'
+  },
+  {
+    id: 'sanoma-antti',
+    name: 'Antti Jalonen',
+    company: 'Sanoma',
+    role: 'iGaming Client partner',
+    score: 3,
+    section: 'a3',
+    what: 'Finnish cross-media group (Helsingin Sanomat, Nelonen, Ruutu). Publicly stated it will not operate as a gambling company under Finland\'s upcoming 2027 licensing regime, but engages with iGaming as ad-buyer. Antti\'s title suggests iGaming client-relationship work.',
+    why: 'Finland 2027 licensing reshapes how operators approach FI deposit-rail mix. Sanoma is a natural pipeline observation point.',
+    contact_hint: 'Antti on the app.',
+    msg: 'Antti, Finland\'s 2027 licensing regime is going to reshape how operators approach FI deposit-rail mix. Sanoma\'s media-network position makes you a natural observation point on that pipeline.\n\nAryze runs Pay by Bank as a deposit rail. 15 minutes at NEXT to compare notes?',
+    success: 'Pipeline intel on FI 2027 operator readiness.'
+  },
+  {
+    id: 'exodus-stanislav',
+    name: 'Stanislav Gorski',
+    company: 'Exodus Gaming',
+    role: 'CEO',
+    score: 2,
+    section: 'a3',
+    what: 'B2B platform provider for casino operators with both real-money and sweepstakes orientation. US-leaning footprint.',
+    why: 'CEO-level on a B2B platform with operator clients. Worth qualifying geo and operator-type mix.',
+    contact_hint: 'Stanislav on the app.',
+    msg: 'Stanislav, Exodus\' platform sits in front of operator cashiers across multiple verticals. Aryze runs Pay by Bank as a deposit rail.\n\nWanted to understand the geo and operator-type mix before NEXT.\n\n15 minutes at the venue?',
+    success: 'Confirm Exodus\' geo and operator profile. If iGaming-regulated overlap exists, method-add pitch.'
+  },
+  {
+    id: 'bigdaddy-lorena',
+    name: 'Lorena Vieira',
+    company: 'Big Daddy Gaming',
+    role: 'Senior Business Developer',
+    score: 2,
+    section: 'a3',
+    what: 'New B2B slot studio led by ex-Relax Gaming executives. European regulated markets focus, Swedish B2B licence November 2025.',
+    why: 'Fresh studio, ex-Relax network. Operator client base is who Aryze cares about, not the studio directly.',
+    contact_hint: 'Lorena on the app.',
+    msg: 'Lorena, Big Daddy is fresh enough that I\'d like to hear where the team is positioning it. Aryze runs Pay by Bank as a deposit rail for iGaming operators.\n\nThe relevance is your operator client base, not Big Daddy directly.\n\n15 minutes at NEXT?',
+    success: 'Warm-intro routes into Big Daddy\'s operator clients.'
+  },
+  {
+    id: 'amusnet-antonio',
+    name: 'Antonio Kenneth Moreno',
+    company: 'Amusnet Gaming',
+    role: 'Regional Business Development',
+    score: 2,
+    section: 'a3',
+    what: 'Sofia-headquartered B2B slots, live casino, and land-based cabinet supplier (formerly EGT Interactive). Operates in 31 markets with 30+ licences.',
+    why: 'Sits in front of operator cashiers across 30+ regulated markets. Warm-intro routes into operator base.',
+    contact_hint: 'Antonio on the app.',
+    msg: 'Antonio, Amusnet sits in front of operator cashiers across 30+ regulated markets. Aryze runs Pay by Bank as a deposit rail.\n\nThe relevance is your operator client base.\n\n15 minutes at NEXT?',
+    success: 'Warm-intro routes into Amusnet\'s operator clients.'
+  },
+  {
+    id: 'tino-liebich',
+    name: 'Tino Liebich',
+    company: 'Independent (iGaming Business and Operations)',
+    role: 'iGaming Business and Operations Leader',
+    score: 3,
+    section: 'a3',
+    what: 'Independent operations advisor for iGaming operators. Title suggests fractional COO-style work.',
+    why: 'Operations is where deposit-rail decisions actually get made. Independent advisor with operator depth.',
+    contact_hint: 'Tino on the app.',
+    msg: 'Tino, the operations side of iGaming is where deposit-rail decisions actually get made.\n\nAryze runs Pay by Bank as a parallel deposit rail. Wanted to understand which operators you\'re inside today and where the conversation lands.\n\n15 minutes at NEXT?',
+    success: 'Operator-network intelligence. Possible referral routes.'
+  },
+  {
+    id: 'limitless-henrich',
+    name: 'Henrich Tauber',
+    company: 'Limitless / Prediction Market',
+    role: 'Head of BD',
+    score: 2,
+    section: 'a3',
+    what: 'Limitless is a decentralised prediction market built on Coinbase\'s Base L2. Crypto-native, no-KYC, on-chain CLOB. Around USD 3.5B cumulative volume.',
+    why: 'On-chain native, so traditional deposit-rail conversation looks different. Curious if a fiat gateway sits anywhere in the flow.',
+    contact_hint: 'Henrich on the app.',
+    msg: 'Henrich, Limitless sits on-chain so the deposit-rail conversation looks different from traditional iGaming.\n\nCurious whether there is any fiat-gateway layer where Aryze Pay by Bank could sit, or whether this is purely crypto end-to-end.\n\n15 minutes at NEXT?',
+    success: 'Discovery on fiat gateway role. Likely no direct fit, but useful market intel.'
+  },
+  {
+    id: 'aleph-antonis',
+    name: 'Antonis Hadjipanteli',
+    company: 'Aleph Group',
+    role: 'Client Partner',
+    score: 3,
+    section: 'a3',
+    what: 'Ad-tech group serving iGaming and other consumer verticals. Client partner role = relationship lead with iGaming brands.',
+    why: 'Sits across iGaming operator marketing budgets. Same operator buyer as Aryze, different operational conversation.',
+    contact_hint: 'Antonis on the app.',
+    msg: 'Antonis, Aleph sits across iGaming operator marketing budgets. Aryze sits across their deposit rails.\n\nCurious where the two conversations overlap and whether there is a co-pitch shape.\n\n15 minutes at NEXT?',
+    success: 'Co-pitch shape exploration.'
+  },
+  {
+    id: 'aleph-christina',
+    name: 'Christina Tzianou',
+    company: 'Aleph Digital',
+    role: 'Client Partner',
+    score: 3,
+    section: 'a3',
+    what: 'Same group as Antonis Hadjipanteli, parallel Client Partner role.',
+    why: 'Parallel route to Antonis. Doubles the chance of a useful Aleph conversation at NEXT.',
+    contact_hint: 'Christina on the app.',
+    msg: 'Christina, parallel note to Antonis. Wanted to be in the room with both Aleph Client Partners at NEXT.\n\nAryze runs Pay by Bank for iGaming deposit flow.\n\n15 minutes at the venue?',
+    success: 'Co-pitch shape exploration. Use whichever Client Partner responds first.'
+  },
+  {
+    id: 'hub88-robin',
+    name: 'Robin Becker',
+    company: 'Hub88',
+    role: 'Director of Marketing',
+    score: 3,
+    section: 'a3',
+    what: 'Estonia-based B2B iGaming aggregator and PAM provider. Partners with multiple game studios and serves EU operator base.',
+    why: 'Sits at platform level for a chunk of the EU operator base. Operator exposure is what matters.',
+    contact_hint: 'Robin on the app.',
+    msg: 'Robin, Hub88 sits at platform level for a chunk of the EU operator base. Aryze runs Pay by Bank as a deposit rail.\n\nLess about pitching Hub88 directly, more about understanding which operators on the platform are most exposed to deposit-cost pressure right now.\n\n15 minutes at NEXT?',
+    success: 'Operator-pipeline intelligence.'
+  },
+  {
+    id: 'rightlander-sarafina',
+    name: 'Sarafina Wolde Gabriel',
+    company: 'Rightlander',
+    role: 'CEO',
+    score: 3,
+    section: 'a3',
+    what: 'UK-based compliance and brand-protection technology for iGaming affiliate marketing.',
+    why: 'Compliance and deposit rails both end up at the same operator compliance conversation. Adjacent vendor with operator-network depth.',
+    contact_hint: 'Sarafina on the app.',
+    msg: 'Sarafina, Rightlander sits in compliance for iGaming affiliate marketing. Aryze sits in deposit infrastructure. Same operator buyer, different operational conversation.\n\n15 minutes at NEXT to compare account context?',
+    success: 'Compare operator-account context. Mutual-referral framework if relevant.'
+  },
+  {
+    id: 'rapani-christian',
+    name: 'Christian Rapani',
+    company: 'Rapani Rechtsanwaelte GmbH',
+    role: 'Founder',
+    score: 3,
+    section: 'a3',
+    what: 'Austrian and German law firm specialising in iGaming and crypto regulation.',
+    why: 'DE iGaming market shifts every quarter on licensing and payment compliance. Counsel-level pulse on operator direction is useful.',
+    contact_hint: 'Christian on the app.',
+    msg: 'Christian, the German iGaming market shifts a lot every quarter on operator licensing and payment compliance.\n\nAryze runs Pay by Bank and we would benefit from a pulse on where DE counsel is steering operators right now.\n\n15 minutes at NEXT?',
+    success: 'DE market intelligence. Possible referral source.'
+  },
+  {
+    id: 'playtech-david',
+    name: 'David Del Bianco',
+    company: 'Playtech',
+    role: 'Regulatory Compliance Manager',
+    score: 4,
+    section: 'a3',
+    what: 'Compliance role inside Playtech, the dominant iGaming platform (FTSE 250). Playtech powers operators including bet365, William Hill, OPAP, Flutter brands.',
+    why: 'Compliance is the first internal gate on any method-add into a Playtech-powered operator. Useful door to understand.',
+    contact_hint: 'David on the app. Map of who else internally to engage is the goal.',
+    msg: 'David, Playtech sits in front of a meaningful slice of EU and UK operator cashiers. Aryze runs Pay by Bank as a deposit rail.\n\nCompliance is usually the first internal gate on method-add conversations. Wanted to understand how Playtech approaches that today.\n\n15 minutes at NEXT?',
+    success: 'Understanding the Playtech compliance gate. Map of who else internally to engage.'
+  },
+  {
+    id: 'onsec-aleksandr',
+    name: 'Aleksandr Khalfin',
+    company: 'ONSEC',
+    role: 'Head of Cybersecurity Services',
+    score: 2,
+    section: 'a3',
+    what: 'Boutique pentesting firm working with iGaming, Web3, and SaaS clients. 300+ clients globally.',
+    why: 'Operator buyer overlap. Security and payments intersect on operator audit and integration cycles.',
+    contact_hint: 'Aleksandr on the app.',
+    msg: 'Aleksandr, ONSEC sits next to iGaming operators on the security side. Aryze sits on the deposit side. Not an obvious pitch, but operator buyers overlap.\n\n15 minutes at NEXT to compare notes on where security and payments are intersecting right now?',
+    success: 'Operator-account intelligence. Possible Aryze-side security vendor evaluation.'
+  },
+  {
+    id: 'legalnodes-nestor',
+    name: 'Nestor Dubnevych',
+    company: 'Legal Nodes',
+    role: 'Founder',
+    score: 3,
+    section: 'a3',
+    what: 'Cross-border legal and compliance services platform (MiCA, DORA, GDPR, crypto incorporation). Used by 400+ Web3 and fintech founders.',
+    why: 'Sits in the room where founders set up fintech and crypto entities. Possible referral source for new entities landing on PIS as their deposit rail.',
+    contact_hint: 'Nestor on the app.',
+    msg: 'Nestor, Legal Nodes is in the room where founders set up fintech and crypto entities. Aryze runs Pay by Bank, mostly iGaming-facing today.\n\nCurious if there is a referral shape for new entities that are landing on PIS as their deposit rail.\n\n15 minutes at NEXT?',
+    success: 'Referral framework for new fintech/crypto entities.'
+  },
+  {
+    id: 'ic360-aymen',
+    name: 'Aymen B',
+    company: 'IC360 (Integrity Compliance 360)',
+    role: 'Regulatory Consultant',
+    score: 2,
+    section: 'a3',
+    what: 'US-focused integrity and compliance regtech for sports betting and iGaming. Expanding into prediction markets.',
+    why: 'US-focus puts them outside Aryze\'s primary geo. Useful for understanding US-EU operator vendor flow.',
+    contact_hint: 'Aymen on the app.',
+    msg: 'Aymen, IC360\'s sports-betting integrity work and Aryze\'s deposit-rail work both end up in the same operator compliance conversations.\n\nLess about pitching IC360, more about understanding where US ops are pulling EU vendors.\n\n15 minutes at NEXT?',
+    success: 'US-EU operator vendor-flow intelligence.'
+  },
+  {
+    id: 'fdj-olivier',
+    name: 'Olivier Blaise',
+    company: 'FDJ United',
+    role: 'Team leader trading',
+    score: 3,
+    section: 'a3',
+    what: 'Trading team at FDJ United, which now owns Kindred brands (Unibet, 32Red, Maria Casino). Multi-market regulated operator group.',
+    why: 'Trading view crosses UK, Nordic, and EU player flows. Useful for understanding which markets feel deposit-rail pressure most acutely.',
+    contact_hint: 'Olivier on the app. Could open warm route into Kindred payments.',
+    msg: 'Olivier, the trading side of FDJ and Kindred operates across UK, Nordic, and EU player flows. Aryze runs Pay by Bank as a deposit rail.\n\nCurious which markets feel deposit-rail pressure most acutely from a trading-floor view.\n\n15 minutes at NEXT?',
+    success: 'Market-level deposit-rail pressure intelligence. Warm route into Kindred payments.'
+  },
+  {
+    id: 'fdj-paula',
+    name: 'Paula Elena Panoiu',
+    company: 'FDJ United',
+    role: 'AML & RG Specialist (DK)',
+    score: 3,
+    section: 'a3',
+    what: 'AML and Responsible Gambling specialist for Denmark inside FDJ United. Sits on the DK Unibet side under the Spillemyndigheden licence.',
+    why: 'Denmark is in the target ICP. AML and RG decisions sit upstream of deposit-rail decisions, useful sequencing intel.',
+    contact_hint: 'Paula on the app. DK Unibet route.',
+    msg: 'Paula, the DK side of FDJ runs through Unibet\'s Spillemyndigheden licence. Aryze has DK iGaming operators in the target ICP.\n\nAML and RG sit upstream of deposit-rail decisions. Would value 15 minutes to understand how decisions sequence at FDJ DK.\n\nNEXT?',
+    success: 'DK Unibet decision-sequence intel. Warm route into FDJ DK payments.'
+  },
+  {
+    id: 'vexora-marina',
+    name: 'Marina Andreeva',
+    company: 'VEXORA',
+    role: 'CBDO',
+    score: 2,
+    section: 'a3',
+    what: 'Public information thin. Could not identify the company from research. CBDO title suggests commercial-development role.',
+    why: 'Discovery message. Clarify what VEXORA is before investing more time.',
+    contact_hint: 'Marina on the app.',
+    msg: 'Marina, wanted to find out what VEXORA actually does before NEXT. Aryze runs Pay by Bank as a deposit rail, mainly relevant if VEXORA is operator-adjacent.\n\n15 minutes at the venue to clarify?',
+    success: 'Identify VEXORA. Decide on the spot whether to follow up.'
+  },
+  {
+    id: 'netwin-stefano',
+    name: 'Stefano Giancotti',
+    company: 'Netwin',
+    role: 'Business Manager',
+    score: 4,
+    section: 'a3',
+    what: 'Italian iGaming operator (online casino) operating under ADM licence in Italy.',
+    why: 'Italy is a regulated EU market with shifting deposit-rail mix. Direct merchant, real ICP fit.',
+    contact_hint: 'Stefano on the app.',
+    msg: 'Stefano, Netwin operates in the Italian regulated market. Aryze runs Pay by Bank as a deposit rail.\n\nItaly\'s deposit-rail mix has been shifting and operators are reassessing where margin sits. Curious how Netwin is positioning.\n\n15 minutes at NEXT?',
+    success: 'Direct merchant pitch if interest. Routed to Head of Payments at Netwin.'
+  },
+  {
+    id: 'slikair-milena',
+    name: 'Milena Andrejevic',
+    company: 'Slikair',
+    role: 'Head of Business Development',
+    score: 2,
+    section: 'a3',
+    what: 'Public information thin. Could not identify from research. Likely Balkan iGaming-adjacent based on name and event context.',
+    why: 'Discovery message. Clarify before investing time.',
+    contact_hint: 'Milena on the app.',
+    msg: 'Milena, wanted to understand Slikair before NEXT. Aryze runs Pay by Bank as a deposit rail for iGaming.\n\n15 minutes at the venue?',
+    success: 'Identify Slikair. Decide whether to follow up.'
+  },
+  {
+    id: 'idexa-dale',
+    name: 'Dale Gauci',
+    company: 'IDEXA Limited',
+    role: 'Co-Founder, Enterprise Solutions Architect',
+    score: 3,
+    section: 'a3',
+    what: 'Maltese identity verification and KYC firm. Co-founder is the right level for a strategic conversation.',
+    why: 'Identity and deposit-rail land in the same operator buyer cycle. Possible DevCode-shaped partnership.',
+    contact_hint: 'Dale on the app.',
+    msg: 'Dale, IDEXA\'s identity scope and Aryze\'s deposit rail land in the same operator buyer cycle.\n\nCurious whether there is a co-positioning shape similar to what DevCode is exploring with us.\n\n15 minutes at NEXT?',
+    success: 'DevCode-shape partnership conversation. Compare what each side offers.'
+  },
+  {
+    id: 'predict-edward',
+    name: 'Edward Oluigbo',
+    company: 'Predict International Ltd',
+    role: 'CEO',
+    score: 3,
+    section: 'a3',
+    what: 'Likely a prediction market entity. Public information thin. Could be fiat-licensed in Gibraltar or UK, or crypto-native.',
+    why: 'Discovery. Different deposit-rail conversation depending on whether they are fiat or on-chain.',
+    contact_hint: 'Edward on the app. CEO-level so worth qualifying carefully.',
+    msg: 'Edward, wanted to understand whether Predict International is fiat or on-chain before NEXT. Different deposit-rail conversation either way.\n\nAryze runs Pay by Bank for fiat-licensed prediction markets and iGaming.\n\n15 minutes at the venue?',
+    success: 'Identify regulatory model. If fiat-licensed, direct merchant pitch.'
+  },
+  {
+    id: 'effectiveness-thomas',
+    name: 'Thomas Balling Rasmussen',
+    company: 'Effectiveness',
+    role: 'Founder & Principal',
+    score: 3,
+    section: 'a3',
+    what: 'Danish iGaming consultancy / partnership advisory.',
+    why: 'Danish founder, local language route, operator-adjacent. Useful warm relationship even if not a direct deal.',
+    contact_hint: 'Thomas on the app. Use Danish in the message.',
+    msg: 'Thomas, dansk-til-dansk. Aryze sidder paa betalingsinfrastruktur til iGaming. Effectiveness sidder taet paa operatoer-strategi.\n\nVil gerne forstaa hvor de to konversationer overlapper paa 15 minutter paa NEXT.',
+    success: 'Operator-network intelligence via Danish-iGaming consultancy route.'
+  },
+  {
+    id: 'cx-greta',
+    name: 'Greta Rapinett',
+    company: 'Independent (CX consulting)',
+    role: 'CX Consultant, Trainer, Mentor, Partner',
+    score: 2,
+    section: 'a3',
+    what: 'Customer experience consultant in iGaming. Operator-adjacent advisory work.',
+    why: 'CX consulting in iGaming lands in friction-point conversations Aryze sees on the deposit side. Possible referral source.',
+    contact_hint: 'Greta on the app.',
+    msg: 'Greta, CX consulting in iGaming usually lands in the same friction-point conversations Aryze sees on the deposit side.\n\nWanted to compare notes on where pain is biggest right now.\n\n15 minutes at NEXT?',
+    success: 'Operator-pain-point intelligence. Possible referral routes.'
+  },
+  {
+    id: 'ritebet-maksim',
+    name: 'Maksim Afanasev',
+    company: 'Rite.Bet',
+    role: 'Founder',
+    score: 3,
+    section: 'a3',
+    what: 'Small B2C iGaming operator or sportsbook (Rite.Bet). Public information thin.',
+    why: 'Founder-level on both sides. Fast iteration possible.',
+    contact_hint: 'Maksim on the app.',
+    msg: 'Maksim, founder-level on both sides, so let\'s keep it fast.\n\nRite.Bet on the operator side, Aryze on the deposit-rail side. 15 minutes at NEXT?',
+    success: 'Identify Rite.Bet\'s geo and licensing. If iGaming-regulated overlap, direct pitch.'
+  },
+  {
+    id: 'dealmachines-dusan',
+    name: 'Dusan Spegar',
+    company: 'The deal machines Ltd',
+    role: 'Affiliate & Lead Generation Specialist',
+    score: 1,
+    section: 'a3',
+    what: 'iGaming affiliate marketing / lead generation. Affiliate payouts are typically the dominant flow direction (wrong direction for Aryze today).',
+    why: 'Affiliate flows are payouts-side, which is not Aryze\'s current product direction. But operator-side relationships are.',
+    contact_hint: 'Dusan on the app.',
+    msg: 'Dusan, affiliate flows usually sit on the payout side, but your operator-side relationships are where Aryze\'s deposit-rail conversation lands.\n\n15 minutes at NEXT?',
+    success: 'Operator-network intelligence via affiliate route.'
+  },
+  {
+    id: 'segev-ron',
+    name: 'Ron Segev',
+    company: 'Segev LLP',
+    role: 'Founding Partner',
+    score: 3,
+    section: 'a3',
+    what: 'Toronto-based iGaming and digital media law firm. Sits in front of a chunk of the iGaming licensing pipeline on the Canadian and US side.',
+    why: 'Licensing-pipeline depth. Useful warm-route into newly-licensed operators looking for deposit rails.',
+    contact_hint: 'Ron on the app.',
+    msg: 'Ron, Segev LLP sits in front of a chunk of the iGaming licensing pipeline on the Canadian and US side.\n\nAryze runs Pay by Bank in markets where licensed operators are looking for deposit-rail alternatives. 15 minutes at NEXT to scope where there is overlap?',
+    success: 'Identify Segev\'s UK/EU operator clients. Possible referral routes.'
+  },
+  {
+    id: 'insulalabs-lui',
+    name: 'Lui Lototskyi',
+    company: 'InsulaLabs',
+    role: 'Growth & Partnership Manager',
+    score: 2,
+    section: 'a3',
+    what: 'Public information thin. Growth and partnership role suggests there is commercial intent on both sides.',
+    why: 'Discovery message. Clarify what InsulaLabs does before investing more time.',
+    contact_hint: 'Lui on the app.',
+    msg: 'Lui, wanted to find out what InsulaLabs does before NEXT. Growth and partnership role suggests commercial intent on both sides.\n\nAryze runs Pay by Bank for iGaming deposit traffic. 15 minutes at the venue?',
+    success: 'Identify InsulaLabs. Decide whether to follow up.'
+  }
+];
+
+const STATUS_LABELS = {
+  todo: 'To do',
+  messaged: 'Messaged',
+  met: 'Met'
+};
+
+const STORAGE_KEY = 'next-malta-2026-dashboard-v2';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+
+let state = loadState();
+PROSPECTS.forEach(p => {
+  if (!state[p.id]) {
+    state[p.id] = { status: p.id === '7bet-justinas' ? 'met' : 'todo', notes: '' };
+  }
+});
+saveState(state);
+
+let activeFilter = 'all';
+
+function getCounts() {
+  const counts = { all: PROSPECTS.length, todo: 0, messaged: 0, met: 0 };
+  PROSPECTS.forEach(p => {
+    const s = state[p.id].status || 'todo';
+    if (counts[s] !== undefined) counts[s]++;
+  });
+  return counts;
+}
+
+function renderFilters() {
+  const counts = getCounts();
+  const filters = [
+    { id: 'all', label: 'All' },
+    { id: 'todo', label: 'To do' },
+    { id: 'messaged', label: 'Messaged' },
+    { id: 'met', label: 'Met' },
+  ];
+  const el = document.getElementById('filters');
+  el.innerHTML = '';
+  filters.forEach(f => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (activeFilter === f.id ? ' active' : '');
+    chip.innerHTML = `${f.label} <span class="num">${counts[f.id]}</span>`;
+    chip.onclick = () => {
+      activeFilter = f.id;
+      renderFilters();
+      renderCards();
+    };
+    el.appendChild(chip);
+  });
+}
+
+function renderCards() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  const visible = PROSPECTS.filter(p => {
+    if (activeFilter === 'all') return true;
+    return (state[p.id].status || 'todo') === activeFilter;
+  });
+
+  if (visible.length === 0) {
+    main.innerHTML = '<div style="text-align:center;color:var(--ink-light);padding:60px 20px;">No matches in this filter.</div>';
+    return;
+  }
+
+  let lastSection = null;
+  visible.forEach(p => {
+    if (p.section !== lastSection) {
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.textContent = p.section === 'a' ? 'Tier 1 — deep prep (12)' :
+                        p.section === 'a2' ? 'Tier 2 — wider net (18)' :
+                        p.section === 'a3' ? 'Tier 3 — extended net (30)' :
+                        p.section === 'walkup' ? 'Walk-up only (no message)' :
+                        'Discovery triage (booth visits)';
+      main.appendChild(div);
+      lastSection = p.section;
+    }
+
+    const st = state[p.id];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = p.id;
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="top-row">
+          <div class="name">${p.name}<br/><span class="company">${p.company}</span></div>
+          <div class="score score-${p.score}">${p.score}</div>
+        </div>
+        <div class="role">${p.role}</div>
+        <div class="meta-row">
+          <span class="pill status-${st.status}">${STATUS_LABELS[st.status] || st.status}</span>
+        </div>
+      </div>
+      <div class="body">
+        ${p.what ? `<div class="section-label">What they are</div><div class="why">${p.what}</div>` : ''}
+
+        <div class="section-label">Why prioritized</div>
+        <div class="why">${p.why}</div>
+
+        <div class="section-label">Who to talk to</div>
+        <div class="why">${p.contact_hint}</div>
+
+        <div class="section-label">${p.section === 'triage' ? 'Booth triage script' : 'Message / talking point'}</div>
+        <div class="msg-box">${escapeHtml(p.msg)}</div>
+        ${(p.section === 'a' || p.section === 'a2' || p.section === 'a3') ? `<button class="copy-btn" data-msg="${escapeAttr(p.msg)}">Copy message</button>` : ''}
+
+        <div class="section-label">Success criterion (if yes on floor)</div>
+        <div class="success">${p.success}</div>
+
+        <div class="section-label">Status</div>
+        <div class="status-bar" data-id="${p.id}">
+          ${['todo','messaged','met'].map(s => `
+            <button class="status-btn ${st.status === s ? 'active' : ''}" data-status="${s}">${STATUS_LABELS[s]}</button>
+          `).join('')}
+        </div>
+
+        <div class="section-label">My notes</div>
+        <textarea class="notes" data-id="${p.id}" placeholder="What did you learn? Who else to contact? Action items?">${escapeHtml(st.notes || '')}</textarea>
+        <div class="small-row">
+          <span>Auto-saves on this device only.</span>
+          <span id="ts-${p.id}">${st.updatedAt ? 'Saved ' + new Date(st.updatedAt).toLocaleString() : ''}</span>
+        </div>
+      </div>
+    `;
+    main.appendChild(card);
+
+    card.querySelector('.card-head').onclick = (e) => {
+      if (e.target.closest('button')) return;
+      card.classList.toggle('open');
+    };
+
+    const copyBtn = card.querySelector('.copy-btn');
+    if (copyBtn) {
+      copyBtn.onclick = (e) => {
+        e.stopPropagation();
+        const m = e.currentTarget.dataset.msg;
+        navigator.clipboard.writeText(m).then(() => {
+          e.currentTarget.textContent = 'Copied!';
+          e.currentTarget.classList.add('ok');
+          toast('Message copied');
+          setTimeout(() => {
+            e.currentTarget.textContent = 'Copy message';
+            e.currentTarget.classList.remove('ok');
+          }, 1500);
+          if (state[p.id].status === 'todo') {
+            state[p.id].status = 'messaged';
+            state[p.id].updatedAt = Date.now();
+            saveState(state);
+            renderFilters();
+            renderCards();
+          }
+        }).catch(() => toast('Copy failed. Long-press to select.'));
+      };
+    }
+
+    card.querySelectorAll('.status-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const s = btn.dataset.status;
+        state[p.id].status = s;
+        state[p.id].updatedAt = Date.now();
+        saveState(state);
+        renderFilters();
+        renderCards();
+        if (s === 'met') maybeBackupReminder();
+      };
+    });
+
+    const notesEl = card.querySelector('.notes');
+    let saveTimer;
+    notesEl.addEventListener('input', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        state[p.id].notes = notesEl.value;
+        state[p.id].updatedAt = Date.now();
+        saveState(state);
+        const ts = document.getElementById('ts-' + p.id);
+        if (ts) ts.textContent = 'Saved ' + new Date().toLocaleString();
+      }, 400);
+    });
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/\n/g, '&#10;');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+function buildMarkdownExport() {
+  const date = new Date();
+  const dateStr = date.toISOString().slice(0, 10);
+  const counts = getCounts();
+  const lines = [
+    `# NEXT Malta 2026 — Field notes`,
+    ``,
+    `**Exported:** ${date.toLocaleString()}`,
+    `**Counts:** ${counts.met} met, ${counts.messaged} messaged, ${counts.todo} to do (of ${counts.all} total).`,
+    ``,
+    `---`,
+    ``
+  ];
+  // Group by status: Met first, then Messaged, then To do
+  const order = ['met', 'messaged', 'todo'];
+  const sectionTitles = { met: '## Met', messaged: '## Messaged (awaiting response)', todo: '## Not yet contacted' };
+  order.forEach(status => {
+    const group = PROSPECTS.filter(p => (state[p.id].status || 'todo') === status);
+    if (!group.length) return;
+    lines.push(sectionTitles[status]);
+    lines.push('');
+    group.forEach(p => {
+      const st = state[p.id];
+      lines.push(`### ${p.name} — ${p.company}`);
+      lines.push(`*${p.role}*`);
+      lines.push('');
+      if (p.what) { lines.push(`**What they are.** ${p.what}`); lines.push(''); }
+      if (st.notes && st.notes.trim()) {
+        lines.push(`**Notes (from floor):**`);
+        lines.push('');
+        lines.push(st.notes.trim().split('\n').map(l => '> ' + l).join('\n'));
+        lines.push('');
+      } else if (status !== 'todo') {
+        lines.push(`*(no notes captured)*`);
+        lines.push('');
+      }
+      if (p.success) {
+        lines.push(`**Success criterion:** ${p.success}`);
+        lines.push('');
+      }
+      lines.push('---');
+      lines.push('');
+    });
+  });
+  return { text: lines.join('\n'), filename: `next-malta-notes-${dateStr}.md` };
+}
+
+async function exportNotes() {
+  const { text, filename } = buildMarkdownExport();
+  // Try native Web Share with file first (iOS Safari, Android Chrome)
+  if (navigator.canShare && navigator.canShare({ files: [new File([text], filename, { type: 'text/markdown' })] })) {
+    try {
+      await navigator.share({
+        title: 'NEXT Malta notes',
+        text: 'Field notes from NEXT Malta 2026',
+        files: [new File([text], filename, { type: 'text/markdown' })]
+      });
+      toast('Shared');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return; // user cancelled
+      // fall through to download
+    }
+  }
+  // Fallback: download
+  const blob = new Blob([text], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Notes downloaded');
+}
+
+document.getElementById('exportBtn').onclick = exportNotes;
+
+// Backup reminder: when a 5th prospect gets marked Met, gently nudge to export
+function maybeBackupReminder() {
+  const metCount = PROSPECTS.filter(p => state[p.id].status === 'met').length;
+  const dismissed = localStorage.getItem('backup-reminder-shown');
+  if (metCount >= 5 && !dismissed) {
+    setTimeout(() => {
+      if (confirm("You've marked 5 meetings as Met. Want to back up your notes now?\n\nThis exports as markdown you can send to yourself via AirDrop, email, or save to Files.")) {
+        exportNotes();
+      }
+      localStorage.setItem('backup-reminder-shown', '1');
+    }, 1000);
+  }
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('Reset all notes and status? Cannot be undone.')) return;
+  state = {};
+  PROSPECTS.forEach(p => { state[p.id] = { status: p.id === '7bet-justinas' ? 'met' : 'todo', notes: '' }; });
+  saveState(state);
+  activeFilter = 'all';
+  renderFilters();
+  renderCards();
+  toast('Reset done');
+};
+
+renderFilters();
+renderCards();
+</script>
+</body>
+</html>
